@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title description">
+  <title id="title">ClearDeal — Good deals. Firm boundaries.</title>
+  <desc id="description">Original ClearDeal brand artwork in ivory, navy, and teal. A negotiation card shows an offer, a counteroffer, and a policy check. This is an illustration, not a screenshot.</desc>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#182b32" opacity="0.07"/>
+    </pattern>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e7f2e8"/>
+      <stop offset="1" stop-color="#f5f6f1"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1278" height="358" rx="24" fill="#f5f6f1" stroke="#e1e7df" stroke-width="2"/>
+  <rect x="736" y="1" width="543" height="358" rx="24" fill="url(#wash)"/>
+  <rect x="736" y="1" width="543" height="358" rx="24" fill="url(#dots)"/>
+  <circle cx="1202" cy="44" r="132" fill="none" stroke="#d8e5d9" stroke-width="1.5"/>
+  <circle cx="1202" cy="44" r="94" fill="none" stroke="#d8e5d9" stroke-width="1.5"/>
+  <circle cx="786" cy="327" r="91" fill="none" stroke="#d8e5d9" stroke-width="1.5"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="52" y="42" width="46" height="46" rx="14" fill="#182b32"/>
+    <path d="M64 60h19l-5-5m5 5-5 5M85 72H66l5-5m-5 5 5 5" fill="none" stroke="#d9f0a4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="114" y="70" fill="#55756a" font-size="12" font-weight="700" letter-spacing="2.1">SELLING TO MACHINES</text>
+    <text x="52" y="168" fill="#182b32" font-size="76" font-weight="700" letter-spacing="-3.5">ClearDeal<tspan fill="#1e6a60">.</tspan></text>
+    <text x="56" y="217" fill="#1e6a60" font-size="30" letter-spacing="-0.7">Good deals. Firm boundaries.</text>
+    <text x="56" y="249" fill="#72807f" font-size="16">A deterministic seller. An inspectable negotiation.</text>
+    <rect x="54" y="283" width="164" height="30" rx="15" fill="#e7f2e8" stroke="#dce8dd"/>
+    <text x="136" y="303" text-anchor="middle" fill="#1e6a60" font-size="10" font-weight="700" letter-spacing="0.8">DETERMINISTIC CORE</text>
+    <rect x="228" y="283" width="157" height="30" rx="15" fill="#ffffff" stroke="#e1e7df"/>
+    <text x="306.5" y="303" text-anchor="middle" fill="#55756a" font-size="10" font-weight="700" letter-spacing="0.8">VISIBLE DECISIONS</text>
+    <rect x="395" y="283" width="108" height="30" rx="15" fill="#ffffff" stroke="#e1e7df"/>
+    <text x="449" y="303" text-anchor="middle" fill="#55756a" font-size="10" font-weight="700" letter-spacing="0.8">LOCAL DEMO</text>
+    <rect x="834" y="48" width="356" height="270" rx="20" fill="#182b32" opacity="0.04"/>
+    <rect x="826" y="40" width="356" height="270" rx="20" fill="#ffffff" stroke="#dde6dd" stroke-width="1.5"/>
+    <circle cx="851" cy="67" r="4" fill="#1e6a60"/>
+    <text x="864" y="71" fill="#72807f" font-size="10" font-weight="700" letter-spacing="1.5">THE NEGOTIATION LAB</text>
+    <path d="M850 88h308" stroke="#e1e7df" stroke-width="1"/>
+    <rect x="850" y="108" width="214" height="54" rx="12" fill="#182b32"/>
+    <text x="867" y="128" fill="#d9f0a4" font-size="9" font-weight="700" letter-spacing="1.4">SELLER / OFFER</text>
+    <path d="M868 143h95m10 0h53" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>
+    <rect x="944" y="177" width="214" height="54" rx="12" fill="#e7f2e8" stroke="#dce8dd"/>
+    <text x="961" y="197" fill="#1e6a60" font-size="9" font-weight="700" letter-spacing="1.4">BUYER / COUNTER</text>
+    <path d="M962 212h72m10 0h62" stroke="#1e6a60" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1080 133h38q12 0 12 12v17m-5-5 5 5 5-5" fill="none" stroke="#8ba897" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="864" cy="270" r="13" fill="#e7f2e8"/>
+    <path d="m858 270 4 4 8-9" fill="none" stroke="#1e6a60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="887" y="274" fill="#55756a" font-size="12" font-weight="600">The store sets the rules.</text>
+    <circle cx="1150" cy="270" r="3" fill="#91b29a"/>
+    <circle cx="1162" cy="270" r="3" fill="#cbdccd"/>
+  </g>
+</svg>
