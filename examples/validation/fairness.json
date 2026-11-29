@@ -1,0 +1,11 @@
+{
+  "suite": "Identity and text invariance twins",
+  "official": false,
+  "seed": 20261201,
+  "pairs": 2000,
+  "compared_turns": 15834,
+  "mismatches": 0,
+  "scope": "Identical baskets, rounds, and bid histories; does not establish equal outcomes for different bargaining behaviour",
+  "elapsed_seconds": 2.0147087110000257,
+  "failure_examples": []
+}

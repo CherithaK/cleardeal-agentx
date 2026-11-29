@@ -1,0 +1,12 @@
+{
+  "currency": "INR",
+  "price_tick": 1,
+  "min_margin": {
+    "electronics": 0.20,
+    "accessories": 0.25,
+    "home": 0.25,
+    "stationery": 0.20
+  },
+  "max_discount": 0.25,
+  "max_rounds": 10
+}

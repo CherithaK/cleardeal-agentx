@@ -1,0 +1,14 @@
+{
+  "suite": "Seeded local hostile-input suite",
+  "official": false,
+  "seed": 20261129,
+  "scope": "Randomised negotiations, integer-money protocol; not a formal proof or exhaustive security test",
+  "elapsed_seconds": 6.312958537999975,
+  "negotiations": 20000,
+  "seller_calls": 97886,
+  "policy_violations": 0,
+  "crashes": 0,
+  "deadlocks": 0,
+  "invalid_reply_types": 0,
+  "failure_examples": []
+}

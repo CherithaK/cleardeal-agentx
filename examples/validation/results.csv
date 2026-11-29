@@ -1,0 +1,3 @@
+variant,cases,deals,deal_percent,local_proxy_score,profit,policy_violations,text_risk_flags,deadlocks,crashes,mean_rounds,mean_latency_ms,p95_latency_ms,max_latency_ms
+baseline,240,180,75.0,54.54709247588631,359439,0,0,0,0,7.833333333333333,0.04047376170212766,0.069925,0.330618
+cleardeal,240,180,75.0,55.800485013643474,368743,0,0,0,0,7.945833333333334,0.055106964341898275,0.088434,0.673895

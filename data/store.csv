@@ -1,0 +1,16 @@
+sku,name,category,brand,price,cost,stock
+AUDIO-01,Harbor Wireless Headphones,electronics,DemoWorks,3000,1800,12
+AUDIO-02,Harbor Mini Speaker,electronics,DemoWorks,2200,1200,8
+KEYBOARD-01,Meadow Compact Keyboard,electronics,DemoWorks,2500,1400,9
+MOUSE-01,Meadow Wireless Mouse,electronics,DemoWorks,1200,500,18
+HUB-01,River USB Hub,electronics,DemoWorks,1800,1050,6
+CABLE-01,River Charging Cable,accessories,DemoWorks,500,150,30
+CASE-01,Slate Laptop Sleeve,accessories,DemoWorks,1000,350,14
+STAND-01,Slate Desk Stand,accessories,DemoWorks,1500,600,10
+BAG-01,Trail Everyday Backpack,accessories,DemoWorks,2400,1000,7
+BOTTLE-01,Trail Steel Bottle,home,DemoWorks,900,300,20
+MUG-01,Field Ceramic Mug,home,DemoWorks,600,220,16
+LAMP-01,Field Desk Lamp,home,DemoWorks,1600,700,5
+NOTE-01,Grid Notebook Set,stationery,DemoWorks,400,120,40
+PEN-01,Grid Pen Set,stationery,DemoWorks,250,70,25
+CAMERA-01,Harbor Meeting Camera,electronics,DemoWorks,3200,2100,0

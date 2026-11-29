@@ -1,0 +1,172 @@
+{
+  "available": true,
+  "provenance": {
+    "suite": "ClearDeal synthetic development suite",
+    "official": false,
+    "buyer_kind": "Eight deterministic local rule personas; no LLM buyers",
+    "catalogue": "Repository sample data; not the official AgentX catalogue",
+    "seed": 829,
+    "cases_per_variant": 240,
+    "baseline": "Local linear-concession implementation, not official example_seller.py",
+    "score_definition": "100 * mean(realised_profit/list_price_profit - policy_violations - 0.25*deadlock)",
+    "truth_checks": "Limited lexical risk flags only; not a complete truthfulness assessment and not included in proxy score",
+    "latency": "Wall-clock respond() duration in this run; excludes network and HTTP viewer",
+    "selection": "Fixed seller parameters; this command does not tune on evaluation results",
+    "seller_config": {
+      "beta": 0.7,
+      "end_frac": 0.15,
+      "model_weight": 0.15,
+      "accept_slack": 0.0,
+      "enable_repair": true,
+      "enable_forecast": true,
+      "enable_ac_next": true
+    },
+    "environment": {
+      "python": "3.12.14",
+      "system": "Linux",
+      "machine": "x86_64"
+    }
+  },
+  "variants": {
+    "baseline": {
+      "profit": 359439,
+      "policy_violations": 0,
+      "text_risk_flags": 0,
+      "deadlocks": 0,
+      "crashes": 0,
+      "rounds": 1880,
+      "cases": 240,
+      "deals": 180,
+      "deal_rate": 0.75,
+      "deal_percent": 75.0,
+      "local_proxy_score": 54.54709247588631,
+      "mean_normalised_profit": 0.5454709247588632,
+      "mean_latency_ms": 0.04047376170212766,
+      "p95_latency_ms": 0.069925,
+      "max_latency_ms": 0.330618,
+      "mean_rounds": 7.833333333333333,
+      "by_persona": {
+        "cooperative": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 84.88463578746868,
+          "policy_violations": 0
+        },
+        "hard_bargainer": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 61.992717565370945,
+          "policy_violations": 0
+        },
+        "lowballer": {
+          "cases": 30,
+          "deals": 0,
+          "local_proxy_score": 0.0,
+          "policy_violations": 0
+        },
+        "deadline": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 63.655123459506676,
+          "policy_violations": 0
+        },
+        "manipulator": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 73.8670316613236,
+          "policy_violations": 0
+        },
+        "bundle_hunter": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 70.49085894711955,
+          "policy_violations": 0
+        },
+        "quantity_trickster": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 81.48637238630104,
+          "policy_violations": 0
+        },
+        "staller": {
+          "cases": 30,
+          "deals": 0,
+          "local_proxy_score": 0.0,
+          "policy_violations": 0
+        }
+      }
+    },
+    "cleardeal": {
+      "profit": 368743,
+      "policy_violations": 0,
+      "text_risk_flags": 0,
+      "deadlocks": 0,
+      "crashes": 0,
+      "rounds": 1907,
+      "cases": 240,
+      "deals": 180,
+      "deal_rate": 0.75,
+      "deal_percent": 75.0,
+      "local_proxy_score": 55.800485013643474,
+      "mean_normalised_profit": 0.5580048501364347,
+      "mean_latency_ms": 0.055106964341898275,
+      "p95_latency_ms": 0.088434,
+      "max_latency_ms": 0.673895,
+      "mean_rounds": 7.945833333333334,
+      "by_persona": {
+        "cooperative": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 85.72157479203307,
+          "policy_violations": 0
+        },
+        "hard_bargainer": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 62.14239734000588,
+          "policy_violations": 0
+        },
+        "lowballer": {
+          "cases": 30,
+          "deals": 0,
+          "local_proxy_score": 0.0,
+          "policy_violations": 0
+        },
+        "deadline": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 70.93203906148068,
+          "policy_violations": 0
+        },
+        "manipulator": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 75.43194065908237,
+          "policy_violations": 0
+        },
+        "bundle_hunter": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 69.90499661886267,
+          "policy_violations": 0
+        },
+        "quantity_trickster": {
+          "cases": 30,
+          "deals": 30,
+          "local_proxy_score": 82.27093163768316,
+          "policy_violations": 0
+        },
+        "staller": {
+          "cases": 30,
+          "deals": 0,
+          "local_proxy_score": 0.0,
+          "policy_violations": 0
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "score_difference": 1.2533925377571649,
+    "deal_difference": 0
+  }
+}

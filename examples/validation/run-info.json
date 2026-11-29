@@ -1,0 +1,16 @@
+{
+  "recorded_on": "2026-11-29",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "core_sha256": "1e1ffdc174a197bd001423ffab03bff1118fa8003fec8c79b2d5f2da8adee468",
+  "commands": [
+    "python3 -m unittest discover -s tests -v",
+    "python3 evaluate.py --cases 240 --seed 829 --output outputs",
+    "python3 fuzz_test.py --cases 20000",
+    "python3 fairness_test.py --pairs 2000"
+  ],
+  "unit_and_http_tests_passed": 35,
+  "official_harness_validated": false,
+  "visual_browser_verified": false,
+  "visual_verification_note": "The executor browser binary was unavailable and the remote cloud browser could not reach the local application. HTML/JS syntax and API contracts were checked; visual browser QA remains pending."
+}
