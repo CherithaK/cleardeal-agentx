@@ -100,3 +100,15 @@ class DemoServerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StatelessReplayTests(unittest.TestCase):
+    def test_vercel_style_replay_reproduces_the_session(self):
+        from cleardeal.server import DemoApplication
+        first = DemoApplication()
+        session = first.create({"scenario_id": "cooperative"})
+        session.advance(automatic=True)
+        envelope = session.envelope()
+        history = [{"role": "buyer", "message": m["message"]} for m in envelope["messages"] if m["role"] == "buyer"]
+        rebuilt = DemoApplication().session("unknown", {"scenario": envelope["scenario"], "history": history})
+        self.assertEqual(rebuilt.envelope()["state"], envelope["state"])

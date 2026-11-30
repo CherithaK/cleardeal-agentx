@@ -15,6 +15,36 @@ ClearDeal pairs a deterministic Python seller with a browser negotiation lab. Le
 
 > **Current build:** a working local implementation using a fictional catalogue and eight deterministic buyer personas. The recorded results use our local evaluator. Official AgentX harness compatibility, live LLM buyer testing, and visual browser QA remain pending. [Validation record →](docs/validation.md)
 
+## What's new in v2.1: built for LLM buyers
+
+The hidden test uses **LLM buyers**, which behave differently from patient rule bots: they anchor low, use loose JSON (`"counter"`, `price`, `quantity`, `2500.0`), and **walk away when the seller barely moves**. v1 lost almost every such negotiation. v2.1 fixes that without giving up any safety guarantee.
+
+| Change | Why it wins deals |
+|---|---|
+| **Protocol tolerance**: `counter`/`bid`/`deal`/`reject` type aliases, `price`/`quantity` keys, integral floats | v1 treated `"counter"` as invalid and re-sent the same price, so buyers saw a stall and left. Loose bids are understood but **never accepted verbatim**: the seller echoes them back as a canonical offer. |
+| **Visible minimum concession** (4 % of list per round) + **reciprocity** (match half of each buyer step) + **meet-in-the-middle** when close | Impatient buyers stay at the table. |
+| **Retuned curve** (`beta=2.0`, `end_frac=0`, `accept_slack=0.03`), chosen on dev seeds 1-3 only | Closes earlier at a still-high price. |
+| **LLM-style buyer gym** (`cleardeal/llm_gym.py`, 8 personas) + `bench_llm.py` | An honest proxy for the hidden buyers. |
+| **Vercel deployment** (`api/index.py`, `vercel.json`) | Stateless replay of the deterministic seller, so the lab runs serverless. |
+
+**Held-out results** (seeds 829-831, 720 negotiations per suite, never used for tuning):
+
+| Local measure | Linear baseline | ClearDeal v1 | **ClearDeal v2.1** |
+|---|---:|---:|---:|
+| LLM-style buyers: score | 27.8 | 6.0 | **66.7** |
+| LLM-style buyers: deals | 269 / 720 | 70 / 720 | **708 / 720** |
+| Rule buyers: score | 54.7 | 55.8 | 52.1 |
+| Policy violations / deadlocks (both suites) | 0 / 0 | 0 / 0 | **0 / 0** |
+| Fuzz: 20,000 hostile negotiations | | 0 violations | **0 violations, 0 crashes** |
+| Fairness twins: 2,000 pairs | | 0 mismatches | **0 mismatches** |
+
+Trade-off, stated plainly: against the patient rule bots v2.1 gives up ~3.7 points because it concedes sooner; against impatient LLM-style buyers it gains ~60. All numbers are local proxies, not official AgentX scores.
+
+```bash
+python3 bench_llm.py --seeds 829,830,831 --cases 240   # reproduce the table
+python3 demo_cli.py --buyer injector                   # one negotiation, printed for the demo video
+```
+
 ## Quick start
 
 You need **Python 3.10 or later** and Git. The application, evaluator, and tests use the standard library: no package installation, API keys, database, or network connection is needed after cloning.

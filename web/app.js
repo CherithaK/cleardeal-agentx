@@ -277,7 +277,7 @@
   async function turn(message, auto = false) {
     await task(async () => {
       if (!app.session) throw new Error("Start a negotiation first.");
-      const data = await api(`/api/session/${encodeURIComponent(app.session.session_id)}/turn`, auto ? { auto: true } : { message });
+      const data = await api(`/api/session/${encodeURIComponent(app.session.session_id)}/turn`, Object.assign(auto ? { auto: true } : { message }, { replay: { scenario: app.session.scenario, history: app.session.messages.filter((m) => m.role === "buyer").map((m) => ({ role: "buyer", message: m.message })) } }));
       applySession(data);
       announce(`Round ${data.state.round}. ${data.state.status === "accepted" ? "Agreement reached." : data.state.status === "walked_away" ? "Negotiation ended." : "The seller has responded."}`);
     }, true);

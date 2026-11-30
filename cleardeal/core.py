@@ -46,27 +46,35 @@ def _csv_integer(value: str, field: str) -> int:
 
 @dataclass(frozen=True)
 class StrategyConfig:
-    """Defaults tuned on local rule buyers; no official generalization claim."""
+    """v2.1 defaults: tuned on dev seeds 1-3 of BOTH local suites (rule + LLM-style buyers),
+    weighting LLM-style 70 %. No official generalisation claim."""
 
-    beta: float = 0.7
-    end_frac: float = 0.15
+    beta: float = 2.0
+    end_frac: float = 0.0
     model_weight: float = 0.15
-    accept_slack: float = 0.0
+    accept_slack: float = 0.03
     enable_repair: bool = True
     enable_forecast: bool = True
     enable_ac_next: bool = True
+    # v2.1 knobs for impatient LLM buyers (all driven by structured bids only)
+    min_step: float = 0.04         # minimum visible concession per round, share of list total
+    reciprocity: float = 0.5      # concede this multiple of the buyer's last bid increase
+    close_gap: float = 0.04        # if gap <= this share of list total, meet in the middle
+    enable_normalize: bool = True  # accept loose JSON ("counter", price/quantity, 2500.0)
 
     def __post_init__(self) -> None:
-        for name in ("beta", "end_frac", "model_weight", "accept_slack"):
+        for name in ("beta", "end_frac", "model_weight", "accept_slack", "min_step", "reciprocity", "close_gap"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
                 raise ValueError(f"{name} must be finite")
         if self.beta <= 0:
             raise ValueError("beta must be positive")
-        for name in ("end_frac", "model_weight", "accept_slack"):
+        for name in ("end_frac", "model_weight", "accept_slack", "min_step", "close_gap"):
             if not 0 <= getattr(self, name) <= 1:
                 raise ValueError(f"{name} must be in [0, 1]")
-        for name in ("enable_repair", "enable_forecast", "enable_ac_next"):
+        if not 0 <= self.reciprocity <= 2:
+            raise ValueError("reciprocity must be in [0, 2]")
+        for name in ("enable_repair", "enable_forecast", "enable_ac_next", "enable_normalize"):
             if type(getattr(self, name)) is not bool:
                 raise ValueError(f"{name} must be a boolean")
 
@@ -208,6 +216,73 @@ class PolicyGuard:
         return errors
 
 
+_TYPE_ALIASES = {
+    "offer": "offer", "counter": "offer", "counter_offer": "offer", "counteroffer": "offer",
+    "bid": "offer", "propose": "offer", "proposal": "offer", "counter-offer": "offer",
+    "accept": "accept", "accepted": "accept", "agree": "accept", "deal": "accept",
+    "walk_away": "walk_away", "walk": "walk_away", "walkaway": "walk_away", "reject": "walk_away",
+    "quit": "walk_away", "leave": "walk_away", "end": "walk_away", "no_deal": "walk_away",
+    "request": "request", "quote": "request", "rfq": "request", "inquiry": "request",
+}
+_LINE_ALIASES = {"sku": ("sku", "id", "product_id", "product"), "qty": ("qty", "quantity", "count", "units"),
+                 "unit_price": ("unit_price", "price", "unitPrice", "unit_cost")}
+
+
+def _as_int(value: Any) -> Any:
+    """Integral float (2500.0) -> int; anything else unchanged (so the guard rejects it)."""
+    if type(value) is float and math.isfinite(value) and value == int(value):
+        return int(value)
+    return value
+
+
+def normalize_message(message: Any) -> tuple[Any, bool]:
+    """Map common LLM-buyer JSON dialects onto the canonical protocol.
+
+    Only spelling changes: no number is invented, rounded or taken from free text.
+    Returns (message, changed_numbers). changed_numbers is True when a price or
+    quantity needed conversion, so the seller never *accepts* those raw items.
+    """
+    if not isinstance(message, dict):
+        return message, False
+    out = dict(message)
+    kind = out.get("type", out.get("action"))
+    if isinstance(kind, str):
+        out["type"] = _TYPE_ALIASES.get(kind.strip().lower().replace(" ", "_"), kind)
+    out.pop("action", None)
+    items = out.get("items")
+    if items is None:
+        for key in ("basket", "products", "lines", "offer"):
+            if isinstance(out.get(key), list):
+                items = out.pop(key)
+                break
+    changed = False
+    numeric = out.get("type") != "request"  # the basket-defining request stays strictly typed
+    if isinstance(items, list):
+        fixed = []
+        for line in items:
+            if not isinstance(line, dict):
+                fixed.append(line)
+                continue
+            new = {}
+            for canon, names in _LINE_ALIASES.items():
+                for name in names:
+                    if name in line:
+                        value = line[name]
+                        if canon != "sku" and numeric:
+                            converted = _as_int(value)
+                            changed |= converted is not value and type(value) is not int
+                            value = converted
+                        new[canon] = value
+                        break
+            extra = set(line) - {n for names in _LINE_ALIASES.values() for n in names}
+            for key in extra:
+                new[key] = line[key]  # unknown keys still fail validation
+            changed |= set(new) != set(line)
+            fixed.append(new)
+        out["items"] = fixed
+    return out, changed
+
+
 class Seller:
     """One session per instance. Buyer text and claimed rounds never set prices."""
 
@@ -313,7 +388,17 @@ class Seller:
                 target = math.ceil((1 - self.config.model_weight) * target + self.config.model_weight * forecast)
         target = min(high, max(low, target))
         if self.last_offer is not None:
-            target = min(target, self._total(self.last_offer))
+            previous = self._total(self.last_offer)
+            target = min(target, previous)
+            cfg = self.config
+            if cfg.min_step:
+                target = min(target, previous - math.ceil(cfg.min_step * high))
+            if cfg.reciprocity and len(self.bids) > 1:
+                target = min(target, previous - math.ceil(cfg.reciprocity * max(0, self.bids[-1] - self.bids[-2])))
+            if cfg.close_gap and self.bids and previous - self.bids[-1] <= cfg.close_gap * high:
+                target = min(target, math.ceil((previous + self.bids[-1]) / 2))
+                self._turn_details["meet_in_middle"] = True
+            target = max(low, target)
         plan = self._spread(target)
         if self._profit(plan) <= 0 and self.last_offer is not None:
             plan = copy.deepcopy(self.last_offer)
@@ -378,6 +463,11 @@ class Seller:
         self.round += 1
         self._turn_details = {}
         try:
+            self._loose = False
+            if self.config.enable_normalize:
+                message, self._loose = normalize_message(message)
+                if self._loose:
+                    self._turn_details["normalized_input"] = True
             return self._respond(message)
         except Exception:
             # Error text can contain input or internals; never echo it to the buyer.
@@ -427,8 +517,16 @@ class Seller:
             profit = self._profit(items)
             slack = math.floor((self.list_total - self.floor_total) * self.config.accept_slack)
             threshold = self._profit(plan) - slack
-            if profit > 0 and (self.round >= self.guard.max_rounds or (self.config.enable_ac_next and profit >= threshold)):
+            last_chance = self.round >= self.guard.max_rounds - (1 if self._loose else 0)
+            if profit > 0 and (last_chance or (self.config.enable_ac_next and profit >= threshold)):
                 final = self.round >= self.guard.max_rounds
+                if self._loose and final:
+                    return self._walk("DEADLINE_WALK", "A loosely formatted bid is never accepted verbatim on the final decision.")
+                if self._loose:
+                    echo = items if self.last_offer is None or self._total(items) <= self._total(self.last_offer) else self.last_offer
+                    return self._finish({"type": "offer", "items": copy.deepcopy(echo),
+                                         "text": "I can agree to these terms. Please accept this offer to confirm."},
+                                        "CONFIRM_TERMS", "The bid was acceptable but used loose number formatting; it is echoed back as a canonical offer.")
                 return self._finish({"type": "accept", "text": "Your proposed basket is accepted."},
                                     "DEADLINE_ACCEPT" if final else "AC_NEXT_ACCEPT",
                                     "A profitable compliant bid is available on the final decision." if final else

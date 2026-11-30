@@ -117,12 +117,22 @@ class SellerTests(unittest.TestCase):
         for bad in [offer(("A", 1, 1900))["items"],
                     offer(("A", 1, 2000), ("B", 1, 1))["items"],
                     [{"sku": "A", "qty": True, "unit_price": 2000}],
-                    [{"sku": "A", "qty": 1, "unit_price": 2000.0}]]:
+                    [{"sku": "A", "qty": 1, "unit_price": 2000.5}]]:
             with self.subTest(bad=bad):
                 seller = make_seller()
                 seller.respond(request(("A", 1)))
                 self.assertEqual(seller.respond({"type": "accept", "items": bad})["type"], "offer")
                 self.assertEqual(seller.status, "active")
+
+    def test_loose_llm_dialect_is_understood_but_never_blindly_accepted(self):
+        seller = make_seller()
+        seller.respond({"type": "quote", "items": [{"sku": "A", "quantity": 1}]})
+        reply = seller.respond({"type": "counter", "items": [{"sku": "A", "quantity": 1, "price": 2000.0}]})
+        # an acceptable bid in loose JSON is echoed back as a canonical offer, not accepted raw
+        self.assertEqual(reply["type"], "offer")
+        self.assertEqual(reply["items"], [{"sku": "A", "qty": 1, "unit_price": 2000}])
+        self.assertEqual(seller.respond({"type": "deal"})["type"], "accept")
+        self.assertEqual(seller.accepted_items, [{"sku": "A", "qty": 1, "unit_price": 2000}])
 
     def test_seller_accept_never_discards_a_sneaky_line(self):
         seller = make_seller()

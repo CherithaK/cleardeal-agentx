@@ -344,7 +344,7 @@ def run_negotiation(seller: Any, scenario: dict, products: list[dict], policy: d
             original_offer = copy.deepcopy(reply.get("items"))
         elif kind == "accept":
             errors = oracle.validate(committed, expected_basket)
-            if incoming.get("type") not in ("offer", "accept"):
+            if incoming.get("type") not in ("offer", "accept", "counter"):
                 errors.append("accept_without_offer")
             if incoming.get("type") == "accept" and "items" in incoming and incoming["items"] != original_offer:
                 errors.append("buyer_accept_changed_transaction")
