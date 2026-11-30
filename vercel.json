@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/", "destination": "/api/index" },
+    { "source": "/(index.html|app.js|styles.css)", "destination": "/api/index" }
+  ],
+  "functions": { "api/index.py": { "includeFiles": "{cleardeal,data,web,examples/validation,seller.py}/**" } }
+}

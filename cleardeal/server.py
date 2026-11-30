@@ -19,7 +19,7 @@ from cleardeal.evaluation import RuleBuyer, demo_scenarios, load_inputs
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGGER = logging.getLogger("cleardeal.demo")
-MAX_BODY = 32_768
+MAX_BODY = 65_536
 MAX_SESSIONS = 200
 SESSION_TTL = 3600
 
@@ -96,12 +96,32 @@ class DemoApplication:
             self.sessions[session.id] = session
         return session
 
-    def session(self, session_id):
+    def session(self, session_id, replay=None):
         with self.lock:
             value = self.sessions.get(session_id)
-            if value is None or time.monotonic() - value.created > SESSION_TTL:
-                raise KeyError("Session not found or expired. Start a new negotiation.")
-            return value
+            if value is not None and time.monotonic() - value.created <= SESSION_TTL:
+                return value
+        if replay is not None:
+            return self.rebuild(replay)
+        raise KeyError("Session not found or expired. Start a new negotiation.")
+
+    def rebuild(self, replay):
+        """Stateless hosting (e.g. Vercel): the seller is deterministic, so replaying
+        the buyer's messages reproduces the exact same session. Nothing from the
+        client's copy of SELLER messages is trusted; seller replies are recomputed."""
+        if not isinstance(replay, dict) or not isinstance(replay.get("scenario"), dict):
+            raise KeyError("Session not found or expired. Start a new negotiation.")
+        scenario, history = replay["scenario"], replay.get("history", [])
+        if not isinstance(history, list) or len(history) > 40:
+            raise ValueError("History is too long.")
+        if scenario.get("id") == "custom":
+            session = self.create({"items": scenario.get("items")})
+        else:
+            session = self.create({"scenario_id": scenario.get("id")})
+        buyer_turns = [m.get("message") for m in history if isinstance(m, dict) and m.get("role") == "buyer"]
+        for message in buyer_turns[1:]:
+            session.advance(message)
+        return session
 
 
 class DemoHTTPServer(ThreadingHTTPServer):
@@ -202,7 +222,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         except ValueError:
             return self._json(400, {"error": "Invalid content length."})
         if not 0 < length <= MAX_BODY:
-            return self._json(413, {"error": "The JSON body must be between 1 and 32768 bytes."})
+            return self._json(413, {"error": "The JSON body must be between 1 and 65536 bytes."})
         try:
             def reject_constant(value):
                 raise ValueError(f"Non-finite JSON number: {value}")
@@ -228,7 +248,7 @@ class DemoHandler(BaseHTTPRequestHandler):
                 return self._json(200, session.envelope())
             parts = path.strip("/").split("/")
             if len(parts) == 4 and parts[:2] == ["api", "session"] and parts[3] == "turn":
-                session = app.session(parts[2])
+                session = app.session(parts[2], payload.get("replay"))
                 if payload.get("auto") is True:
                     return self._json(200, session.advance(automatic=True))
                 if "message" not in payload:
